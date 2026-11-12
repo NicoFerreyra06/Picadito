@@ -1,4 +1,4 @@
-package com.example.picadito;
+package com.nicoferreyra.picadito;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.context.SpringBootTest;
