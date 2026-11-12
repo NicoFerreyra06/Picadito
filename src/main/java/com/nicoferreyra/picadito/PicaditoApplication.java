@@ -1,4 +1,4 @@
-package com.example.picadito;
+package com.nicoferreyra.picadito;
 
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
