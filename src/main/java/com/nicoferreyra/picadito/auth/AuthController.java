@@ -1,6 +1,8 @@
 package com.nicoferreyra.picadito.auth;
 
+import com.nicoferreyra.picadito.auth.dto.LoginRequest;
 import com.nicoferreyra.picadito.auth.dto.RegisterRequest;
+import com.nicoferreyra.picadito.auth.dto.TokenResponse;
 import com.nicoferreyra.picadito.auth.dto.UserResponse;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -17,10 +19,16 @@ import org.springframework.web.bind.annotation.RestController;
 public class AuthController {
 
     private final UserService userService;
+    private final AuthService authService;
 
     @PostMapping("/register")
     public ResponseEntity<UserResponse> register(@Valid @RequestBody RegisterRequest registerRequest) {
         return ResponseEntity.status(HttpStatus.CREATED)
                 .body(userService.registerUser(registerRequest));
+    }
+
+    @PostMapping("/login")
+    public ResponseEntity<TokenResponse> login(@Valid @RequestBody LoginRequest loginRequest) {
+        return ResponseEntity.ok(authService.login(loginRequest));
     }
 }
