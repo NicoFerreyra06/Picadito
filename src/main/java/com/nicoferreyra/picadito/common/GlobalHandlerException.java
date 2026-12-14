@@ -1,6 +1,7 @@
 package com.nicoferreyra.picadito.common;
 
 import com.nicoferreyra.picadito.auth.EmailAlreadyUsedException;
+import com.nicoferreyra.picadito.auth.InvalidCredentialsException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ProblemDetail;
 import org.springframework.web.bind.MethodArgumentNotValidException;
@@ -32,6 +33,13 @@ public class GlobalHandlerException {
 
         problem.setTitle("Campos incorrectos");
         problem.setProperty("errors", errors);
+        return problem;
+    }
+
+    @ExceptionHandler(InvalidCredentialsException.class)
+    public ProblemDetail handleInvalidCredentialsException(InvalidCredentialsException ex) {
+        ProblemDetail problem = ProblemDetail.forStatusAndDetail(HttpStatus.UNAUTHORIZED, ex.getMessage());
+        problem.setTitle("Credenciales incorrectas");
         return problem;
     }
 
