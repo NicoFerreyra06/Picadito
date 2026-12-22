@@ -27,7 +27,7 @@ public class JwtService {
         Instant now = Instant.now();
 
         JwtClaimsSet claims = JwtClaimsSet.builder()
-                .subject(user.getEmail())
+                .subject(user.getId().toString())
                 .issuedAt(now)
                 .expiresAt(now.plus(duration)).build();
 

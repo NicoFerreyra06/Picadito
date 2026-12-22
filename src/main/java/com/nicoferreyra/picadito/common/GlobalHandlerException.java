@@ -2,6 +2,7 @@ package com.nicoferreyra.picadito.common;
 
 import com.nicoferreyra.picadito.auth.EmailAlreadyUsedException;
 import com.nicoferreyra.picadito.auth.InvalidCredentialsException;
+import com.nicoferreyra.picadito.auth.UserNotFoundException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ProblemDetail;
 import org.springframework.web.bind.MethodArgumentNotValidException;
@@ -43,5 +44,10 @@ public class GlobalHandlerException {
         return problem;
     }
 
-
+    @ExceptionHandler(UserNotFoundException.class)
+    public ProblemDetail handleUserNotFoundException(UserNotFoundException ex) {
+        ProblemDetail problem = ProblemDetail.forStatusAndDetail(HttpStatus.UNAUTHORIZED, ex.getMessage());
+        problem.setTitle("Usuario no encontrado");
+        return problem;
+    }
 }

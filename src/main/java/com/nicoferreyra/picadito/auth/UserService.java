@@ -33,4 +33,9 @@ public class UserService {
 
         return UserResponse.from(userSaved);
     }
+
+    public UserResponse getUserById(Long id) {
+        User user = userRepository.findById(id).orElseThrow(UserNotFoundException::new);
+        return UserResponse.from(user);
+    }
 }
