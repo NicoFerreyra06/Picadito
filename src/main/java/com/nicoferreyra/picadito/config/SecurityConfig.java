@@ -17,7 +17,13 @@ import java.util.List;
 @Configuration
 public class SecurityConfig {
 
-    private static final String[] PUBLIC_PATHS = {"/api/v1/auth/register", "/api/v1/auth/login", "/api/v1/auth/refresh"};
+    private static final String[] PUBLIC_PATHS =
+            {
+                "/api/v1/auth/register",
+                "/api/v1/auth/login",
+                "/api/v1/auth/refresh",
+                "/api/v1/auth/logout",
+            };
 
     // Un access token vencido en el header no debe bloquear el login ni el refresh:
     // en las rutas públicas se ignora, en el resto se lee como siempre

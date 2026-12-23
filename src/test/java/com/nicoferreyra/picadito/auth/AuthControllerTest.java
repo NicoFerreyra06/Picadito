@@ -212,6 +212,36 @@ public class AuthControllerTest {
         refreshToken(refreshToken2).andExpect(status().isOk());
     }
 
+    @Test
+    void logout_validToken_returns200() throws Exception {
+        registerUser("nico@gmail.com").andExpect(status().isCreated());
+
+        String json = loginUser("nico@gmail.com", "123456789")
+                .andExpect(status().isOk()).andReturn().getResponse().getContentAsString();
+
+        String refreshToken = JsonPath.read(json, "$.refreshToken");
+
+        logout(refreshToken).andExpect(status().isNoContent());
+    }
+
+    @Test
+    void logout_validToken_revokesRefreshToken () throws Exception {
+        registerUser("nico@gmail.com").andExpect(status().isCreated());
+
+        String json = loginUser("nico@gmail.com", "123456789")
+                .andExpect(status().isOk()).andReturn().getResponse().getContentAsString();
+
+        String refreshToken = JsonPath.read(json, "$.refreshToken");
+
+        logout(refreshToken).andExpect(status().isNoContent());
+        refreshToken(refreshToken).andExpect(status().isUnauthorized());
+    }
+
+    @Test
+    void logout_unknownToken_returns204 () throws Exception {
+        logout("%s".formatted("a").repeat(40)).andExpect(status().isNoContent());
+    }
+
     private ResultActions registerUser(String email) throws Exception {
         String body = """
                 {
@@ -248,6 +278,19 @@ public class AuthControllerTest {
 
         return mockMvc.perform(post("/api/v1/auth/refresh")
                 .header("Authorization", "Bearer x") // simula un access token vencido
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(body));
+    }
+
+    private ResultActions logout (String token) throws Exception {
+        String body = """
+                {
+                  "refreshToken": "%s"
+                }
+        """.formatted(token);
+
+        return mockMvc.perform(post("/api/v1/auth/logout")
+                .header("Authorization", "Bearer x")
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(body));
     }

@@ -12,6 +12,7 @@ import java.time.Duration;
 import java.time.Instant;
 import java.util.Base64;
 import java.util.HexFormat;
+import java.util.Optional;
 
 @Service
 public class RefreshTokenService {
@@ -58,6 +59,17 @@ public class RefreshTokenService {
 
         return tokenHash.getUser();
     }
+
+    @Transactional
+    public void revokeToken (String refreshToken) {
+        String hash = hash(refreshToken);
+
+        refreshTokenRepository.findByTokenHash(hash)
+                .filter(token -> token.isUsable(Instant.now()))
+                .ifPresent(token -> token.revoke(Instant.now()));
+    }
+
+
 
     private String hash(String token) {
         try {
