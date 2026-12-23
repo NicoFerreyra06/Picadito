@@ -33,4 +33,10 @@ public class AuthController {
     public ResponseEntity<TokenResponse> refresh(@Valid @RequestBody RefreshRequest refreshRequest) {
         return ResponseEntity.ok(authService.refreshToken(refreshRequest.refreshToken()));
     }
+
+    @PostMapping("/logout")
+    public ResponseEntity<Void> logout(@Valid @RequestBody RefreshRequest refreshRequest) {
+        authService.logOut(refreshRequest.refreshToken());
+        return ResponseEntity.noContent().build();
+    }
 }

@@ -1,6 +1,7 @@
 package com.nicoferreyra.picadito.auth;
 
 import com.nicoferreyra.picadito.auth.dto.LoginRequest;
+import com.nicoferreyra.picadito.auth.dto.RefreshRequest;
 import com.nicoferreyra.picadito.auth.dto.TokenResponse;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -35,5 +36,10 @@ public class AuthService {
 
         return new TokenResponse(jwtService.generateToken(user),
                 refreshTokenService.generateToken(user));
+    }
+
+    @Transactional
+    public void logOut (String refreshToken) {
+        refreshTokenService.revokeToken(refreshToken);
     }
 }
