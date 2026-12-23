@@ -1,9 +1,6 @@
 package com.nicoferreyra.picadito.auth;
 
-import com.nicoferreyra.picadito.auth.dto.LoginRequest;
-import com.nicoferreyra.picadito.auth.dto.RegisterRequest;
-import com.nicoferreyra.picadito.auth.dto.TokenResponse;
-import com.nicoferreyra.picadito.auth.dto.UserResponse;
+import com.nicoferreyra.picadito.auth.dto.*;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
@@ -30,5 +27,10 @@ public class AuthController {
     @PostMapping("/login")
     public ResponseEntity<TokenResponse> login(@Valid @RequestBody LoginRequest loginRequest) {
         return ResponseEntity.ok(authService.login(loginRequest));
+    }
+
+    @PostMapping("/refresh")
+    public ResponseEntity<TokenResponse> refresh(@Valid @RequestBody RefreshRequest refreshRequest) {
+        return ResponseEntity.ok(authService.refreshToken(refreshRequest.refreshToken()));
     }
 }

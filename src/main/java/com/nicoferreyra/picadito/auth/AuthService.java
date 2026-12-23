@@ -5,6 +5,7 @@ import com.nicoferreyra.picadito.auth.dto.TokenResponse;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 @Service
 @RequiredArgsConstructor
@@ -23,6 +24,14 @@ public class AuthService {
         if (!passwordEncoder.matches(loginRequest.password(), user.getPasswordHash())) {
             throw new InvalidCredentialsException();
         }
+
+        return new TokenResponse(jwtService.generateToken(user),
+                refreshTokenService.generateToken(user));
+    }
+
+    @Transactional
+    public TokenResponse refreshToken (String refreshToken) {
+        User user = refreshTokenService.redeemToken(refreshToken);
 
         return new TokenResponse(jwtService.generateToken(user),
                 refreshTokenService.generateToken(user));
