@@ -1,5 +1,6 @@
 package com.nicoferreyra.picadito.auth;
 
+import com.jayway.jsonpath.JsonPath;
 import com.nicoferreyra.picadito.config.MyTestConfiguration;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -12,9 +13,13 @@ import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.ResultActions;
 
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+
+import static org.junit.jupiter.api.Assertions.*;
+
 
 @SpringBootTest
 @AutoConfigureMockMvc
@@ -135,6 +140,78 @@ public class AuthControllerTest {
                 .andExpect(jsonPath("$.errors[0].field").value("password"));
     }
 
+    @Test
+    void refresh_validToken_returns200() throws Exception {
+        registerUser("email@gmail.com").andExpect(status().isCreated());
+
+        String json = loginUser("email@gmail.com", "123456789").andExpect(status().isOk())
+                .andReturn()
+                .getResponse()
+                .getContentAsString();
+
+        String tokenViejo = JsonPath.read(json, "$.refreshToken");
+
+        String jsonNuevo = refreshToken(tokenViejo)
+                .andExpect(status().isOk())
+                .andReturn().getResponse()
+                .getContentAsString();
+
+        String tokenNuevo = JsonPath.read(jsonNuevo, "$.refreshToken");
+
+        assertNotEquals(tokenViejo, tokenNuevo);
+    }
+
+    @Test
+    void refresh_usedToken_returns401() throws Exception {
+        registerUser("email@gmail.com").andExpect(status().isCreated());
+
+        String json = loginUser("email@gmail.com", "123456789").andExpect(status().isOk())
+                .andReturn()
+                .getResponse()
+                .getContentAsString();
+
+        String tokenViejo = JsonPath.read(json, "$.refreshToken");
+
+        refreshToken(tokenViejo)
+                .andExpect(status().isOk());
+
+        refreshToken(tokenViejo)
+                .andExpect(status().isUnauthorized());
+    }
+
+    @Test
+    void refresh_unknownToken_returns401() throws Exception {
+        registerUser("email@gmail.com").andExpect(status().isCreated());
+
+        refreshToken("x").andExpect(status().isUnauthorized());
+    }
+
+    @Test
+    void refresh_fullRotation_tokens_returns200() throws Exception {
+        registerUser("nico@gmail.com").andExpect(status().isCreated());
+
+        String json1 = loginUser("nico@gmail.com", "123456789")
+                .andExpect(status().isOk()).andReturn().getResponse().getContentAsString();
+
+        String refreshToken1 = JsonPath.read(json1, "$.refreshToken");
+
+        String json2 = refreshToken(refreshToken1)
+                .andExpect(status().isOk())
+                .andReturn().getResponse()
+                .getContentAsString();
+
+        String accessToken2 =  JsonPath.read(json2, "$.accessToken");
+        String refreshToken2 = JsonPath.read(json2, "$.refreshToken");
+
+        // Peticion a /api/v1/me
+        getMe(accessToken2).andExpect(status().isOk())
+                .andExpect(jsonPath("$.email").value("nico@gmail.com"));
+
+        refreshToken(refreshToken1).andExpect(status().isUnauthorized());
+
+        refreshToken(refreshToken2).andExpect(status().isOk());
+    }
+
     private ResultActions registerUser(String email) throws Exception {
         String body = """
                 {
@@ -160,5 +237,24 @@ public class AuthControllerTest {
         return mockMvc.perform(post("/api/v1/auth/login")
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(body));
+    }
+
+    private ResultActions refreshToken(String token) throws Exception {
+        String body = """
+                {
+                  "refreshToken": "%s"
+                }
+        """.formatted(token);
+
+        return mockMvc.perform(post("/api/v1/auth/refresh")
+                .header("Authorization", "Bearer x") // simula un access token vencido
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(body));
+    }
+
+    private ResultActions getMe(String accessToken) throws Exception {
+        return mockMvc.perform(get("/api/v1/me")
+                        .header("Authorization", "Bearer " + accessToken));
+
     }
 }

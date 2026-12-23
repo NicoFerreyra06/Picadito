@@ -1,5 +1,6 @@
 package com.nicoferreyra.picadito.auth;
 
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
@@ -40,6 +41,22 @@ public class RefreshTokenService {
         refreshTokenRepository.save(refreshToken);
 
         return token;
+    }
+
+    @Transactional
+    public User redeemToken(String token) {
+        String hash = hash(token);
+
+        RefreshToken tokenHash = refreshTokenRepository.findByTokenHash(hash)
+                .orElseThrow(TokenInvalidException::new);
+
+        if (!tokenHash.isUsable(Instant.now())){
+            throw new TokenInvalidException();
+        }
+
+        tokenHash.revoke(Instant.now());
+
+        return tokenHash.getUser();
     }
 
     private String hash(String token) {

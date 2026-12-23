@@ -41,7 +41,7 @@ public class UserControllerTest {
 
     @Test
     void getMe_validToken_returns200() throws Exception {
-        registerUser("nico@gmail.com");
+        registerUser("nico@gmail.com").andExpect(status().isCreated());
 
         String json = loginUser("nico@gmail.com", "123456789")
                 .andReturn().getResponse().getContentAsString();
@@ -62,7 +62,7 @@ public class UserControllerTest {
 
     @Test
     void  getMe_alteredToken_returns401() throws Exception {
-        registerUser("nico@gmail.com");
+        registerUser("nico@gmail.com").andExpect(status().isCreated());
 
         String json = loginUser("nico@gmail.com", "123456789")
                 .andReturn().getResponse().getContentAsString();
