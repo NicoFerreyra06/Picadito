@@ -4,6 +4,7 @@ import com.nicoferreyra.picadito.auth.EmailAlreadyUsedException;
 import com.nicoferreyra.picadito.auth.InvalidCredentialsException;
 import com.nicoferreyra.picadito.auth.TokenInvalidException;
 import com.nicoferreyra.picadito.auth.UserNotFoundException;
+import com.nicoferreyra.picadito.team.InviteCodeGenerationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ProblemDetail;
 import org.springframework.web.bind.MethodArgumentNotValidException;
@@ -56,6 +57,13 @@ public class GlobalHandlerException {
     public ProblemDetail handleTokenNotFoundException(TokenInvalidException ex) {
         ProblemDetail problem = ProblemDetail.forStatusAndDetail(HttpStatus.UNAUTHORIZED, ex.getMessage());
         problem.setTitle("Token invalido");
+        return problem;
+    }
+
+    @ExceptionHandler(InviteCodeGenerationException.class)
+    public ProblemDetail handleInviteCodeGenerationException(InviteCodeGenerationException ex) {
+        ProblemDetail problem = ProblemDetail.forStatusAndDetail(HttpStatus.INTERNAL_SERVER_ERROR, ex.getMessage());
+        problem.setTitle("Error al generar codigo de invitacion");
         return problem;
     }
 }
